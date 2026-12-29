@@ -1,0 +1,90 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>摩天輪與正弦波</title>
+<meta name="claude:search" content="拖著摩天輪上的紅點，看正弦波怎麼畫出來。可以調半徑和轉速，並完成三個小測驗。高中三角函數的互動練習，手機也能玩。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: one column; wheel and wave share one SVG so heights line up */
+:root{--bg:#f7faf9;--card:#fff;--fg:#1f2a2a;--mute:#66767a;--line:#cbd9d8;--wave:#0e7a6a;--me:#d8432d;--ok:#2f7d32}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101718;--card:#182123;--fg:#e8efee;--mute:#9db0b3;--line:#34474a;--wave:#4cc4ae;--me:#ff7a62;--ok:#7ccf80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101718;--card:#182123;--fg:#e8efee;--mute:#9db0b3;--line:#34474a;--wave:#4cc4ae;--me:#ff7a62;--ok:#7ccf80;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,"Noto Sans TC",sans-serif}
+main{max-width:720px;margin:auto;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:1.5rem;margin:0}h2{font-size:1.1rem;margin:28px 0 8px}p{margin:6px 0}
+svg{width:100%;display:block;background:var(--card);border-radius:12px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+svg text{fill:var(--mute);font-size:11px}
+.read{font-variant-numeric:tabular-nums;font-weight:600;text-align:center}
+label{display:block;margin:10px 0 0}input[type=range]{width:100%;accent-color:var(--wave);height:32px}
+.q{background:var(--card);border-radius:12px;padding:12px 14px;margin:10px 0;border:2px solid transparent}
+.q.done{border-color:var(--ok)}.msg{font-weight:600}.done .msg{color:var(--ok)}
+button,select{font:inherit;padding:6px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+</style>
+<main>
+<h1>摩天輪與正弦波</h1>
+<p>用手指或滑鼠<b>拖紅點</b>（左邊輪子或右邊波浪都可以）。像心跳監視器一樣，線由左往右畫出來。</p>
+<svg id="s" viewBox="0 0 360 210" aria-label="摩天輪和波浪圖，可拖動紅點"></svg>
+<p class="read" id="eq"></p>
+<p class="read" id="read" aria-live="polite"></p>
+<label for="x">轉了多少 (x)</label><input id="x" type="range" min="0" max="360" value="0">
+<label for="a">輪子半徑（sin 前面的數字）：<b id="av"></b></label><input id="a" type="range" min="0.5" max="2" step="0.5" value="1">
+<label for="b">轉多快（x 前面的數字）：<b id="bv"></b></label><input id="b" type="range" min="0.5" max="2" step="0.5" value="1">
+<p><button id="reset">回到講義的 y = sin x</button></p>
+<h2>三個小測驗</h2>
+<div class="q" id="q1"><p>1. 半徑 1、速度 1。把紅點帶到<b>最高的地方</b>。</p><p class="msg">還沒完成</p></div>
+<div class="q" id="q2"><p>2. 半徑 1、速度 1。讓高度變成 <b>−0.5</b>（比轉軸低半個半徑）。</p><p class="msg">還沒完成</p></div>
+<div class="q" id="q3"><p>3. 講義練習：用上面的滑桿調出 <b>y = 2 sin x</b>，再回答：</p>
+<p><label for="per">週期（x 走多少後重複）</label><select id="per"><option value="">請選</option><option>π</option><option>2π</option><option>4π</option></select></p>
+<p><label for="amp">振幅（最高離中間多遠）</label><select id="amp"><option value="">請選</option><option>1</option><option>2</option><option>4</option></select></p>
+<p><button id="check">檢查答案</button></p><p class="msg" aria-live="polite">還沒完成</p></div>
+</main>
+<script>
+const $=i=>document.getElementById(i),s=$('s'),T=2*Math.PI,U=40,CX=88,CY=105,X0=188,W=160;
+let x=0,A=1,B=1,drag=null,last=0;
+const L=(x1,y1,x2,y2,c,w,d)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--${c})" stroke-width="${w||1}" ${d?'stroke-dasharray="4 4"':''}/>`;
+const path=(to)=>{let p='';for(let i=0;i<=120;i++){const t=to*i/120;p+=(i?'L':'M')+(X0+W*t/T).toFixed(2)+' '+(CY-U*A*Math.sin(B*t)).toFixed(2)}return p};
+const tx=(x,y,t,a)=>`<text x="${x}" y="${y}" text-anchor="${a||'middle'}">${t}</text>`;
+function done(id,m){$(id).classList.add('done');$(id).querySelector('.msg').textContent='✓ 做對了！'+m}
+function draw(){
+ const th=B*x,R=U*A,h=A*Math.sin(th),px=CX+R*Math.cos(th),py=CY-R*Math.sin(th),gx=X0+W*x/T;
+ let o=L(8,CY,X0+W+6,CY,'line')+L(X0,15,X0,195,'line');
+ for(const v of [2,1,-1,-2])o+=L(X0,CY-U*v,X0+W,CY-U*v,'line',.7,1)+tx(X0-4,CY-U*v+4,v,'end');
+ o+=`<circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="var(--mute)" stroke-width="1.5"/>`+L(CX,CY,px,py,'mute',1.5);
+ [['0',0],['π',.5],['2π',1]].forEach(([n,f])=>{o+=L(X0+W*f,CY-4,X0+W*f,CY+4,'mute')+tx(X0+W*f,205,n)});
+ o+=`<path d="${path(T)}" fill="none" stroke="var(--line)" stroke-width="1.5"/><path d="${path(x)}" fill="none" stroke="var(--wave)" stroke-width="3"/>`;
+ o+=L(px,py,gx,py,'me',1,1)+L(gx,CY,gx,py,'me',2);
+ for(const [cx,cy] of [[px,py],[gx,py]])o+=`<circle cx="${cx}" cy="${cy}" r="8" fill="var(--me)"/>`;
+ s.innerHTML=o;
+ const hs=(Math.abs(h)<.005?0:h).toFixed(2).replace('-','−');
+ $('read').textContent=`x = ${(x/Math.PI).toFixed(2)}π　高度 y = ${hs}`;
+ $('eq').textContent=`現在的式子：y = ${A===1?'':A+' '}sin ${B===1?'':B}x`;$('av').textContent=A;$('bv').textContent=B;$('x').value=Math.round(x*180/Math.PI);
+}
+function challenge(){
+ if(A!==1||B!==1)return;
+ if(Math.abs(x-Math.PI/2)<.1)done('q1','x = π/2 時高度是 1。');
+ if(Math.abs(Math.sin(x)+.5)<.05)done('q2',x<1.5*Math.PI?'這裡是 x = 7π/6 附近。另一個位置在 11π/6。':'這裡是 x = 11π/6 附近。另一個位置在 7π/6。');
+}
+function pt(e){const m=new DOMPoint(e.clientX,e.clientY).matrixTransform(s.getScreenCTM().inverse());return m}
+const fit=v=>Number.isInteger(B)?((v%T)+T)%T:Math.max(0,Math.min(T,v));
+const ang=p=>Math.atan2(CY-p.y,p.x-CX);
+function move(e){
+ if(!drag)return;const p=pt(e);
+ if(drag==='wave')x=Math.max(0,Math.min(T,(p.x-X0)/W*T));
+ else{const a=ang(p);let d=a-last;d=Math.atan2(Math.sin(d),Math.cos(d));last=a;x=fit(x+d/B)}
+ draw();
+}
+s.addEventListener('pointerdown',e=>{const p=pt(e);s.setPointerCapture(e.pointerId);
+ if(p.x>=X0-8){drag='wave';move(e)}else{drag='wheel';const a=ang(p),d=a-B*x;x=fit(x+Math.atan2(Math.sin(d),Math.cos(d))/B);last=a;draw()}});
+s.addEventListener('pointermove',move);
+for(const n of ['pointerup','pointercancel'])s.addEventListener(n,()=>{if(drag){drag=null;challenge()}});
+$('x').oninput=e=>{x=e.target.value*Math.PI/180;draw()};$('x').onchange=challenge;
+$('a').oninput=e=>{A=+e.target.value;draw()};$('b').oninput=e=>{B=+e.target.value;draw()};
+$('reset').onclick=()=>{A=B=1;x=0;$('a').value=1;$('b').value=1;draw()};
+$('check').onclick=()=>{
+ const m=$('q3').querySelector('.msg');
+ if(A!==2||B!==1){$('q3').classList.remove('done');m.textContent=A!==2?'圖還不對：最高點要到 2。試試輪子半徑。':'圖還不對：2 sin x 的轉速是 1。';return}
+ if($('per').value!=='2π'){$('q3').classList.remove('done');m.textContent='圖對了。週期再想想：轉一整圈要多少？';return}
+ if($('amp').value!=='2'){$('q3').classList.remove('done');m.textContent='週期對了。振幅再看看波浪最高到哪裡。';return}
+ done('q3','週期 2π，振幅 2。輪子變大，波浪變高，但重複的長度不變。')};
+draw();
+</script>
+
+</body></html>
