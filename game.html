@@ -17,9 +17,11 @@ label{display:block;margin:10px 0 0}input[type=range]{width:100%;accent-color:va
 .q{background:var(--card);border-radius:12px;padding:12px 14px;margin:10px 0;border:2px solid transparent}
 .q.done{border-color:var(--ok)}.msg{font-weight:600}.done .msg{color:var(--ok)}
 button,select{font:inherit;padding:6px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+.credit{font-size:.9rem;margin:4px 0 12px;display:flex;flex-wrap:wrap;gap:2px 14px}.credit a{color:var(--wave);padding:4px 0}
 </style>
 <main>
 <h1>摩天輪與正弦波</h1>
+<p class="credit"><span>由 <a href="https://www.youtube.com/channel/UCyTp-1KKWzpunlIn2Sp26fg" target="_blank" rel="noopener">101事務所</a> 製作</span><a href="https://youtu.be/k4a9Ua_BfEM" target="_blank" rel="noopener">▶ 看這個網頁的製作影片</a></p>
 <p>用手指或滑鼠<b>拖紅點</b>（左邊輪子或右邊波浪都可以）。像心跳監視器一樣，線由左往右畫出來。</p>
 <svg id="s" viewBox="0 0 360 210" aria-label="摩天輪和波浪圖，可拖動紅點"></svg>
 <p class="read" id="eq"></p>
